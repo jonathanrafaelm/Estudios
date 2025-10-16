@@ -1,0 +1,323 @@
+\documentclass[12pt]{article}
+
+% --- PAQUETES ESENCIALES PRIMERO ---
+\usepackage[spanish]{babel}
+\usepackage{ragged2e} 
+\usepackage{amsmath}
+\usepackage{graphicx} % Para imágenes
+
+% --- PAQUETES PARA EL ESTILO "LIBRO ANTIGUO" ---
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage[top=1.5in, bottom=1.5in, left=1.2in, right=1.2in]{geometry}
+\usepackage{lettrine} 
+\usepackage{tikz}      
+\usetikzlibrary{calc, decorations.pathreplacing, calligraphy} 
+\usepackage{pgfornament} 
+
+
+\sloppy 
+
+% --- CONFIGURACIÓN DE COLORES ---
+\definecolor{papelantiguo}{HTML}{FFF8DC}
+\definecolor{tintaantigua}{HTML}{4A2D1B}
+
+\pagecolor{papelantiguo}
+\color{tintaantigua} 
+
+% --- CONFIGURACIÓN DE FUENTES ---
+\setmainfont{EB Garamond}[
+    BoldFont={EB Garamond},
+    BoldFeatures={FakeBold=3}
+]
+
+% --- DEFINICIÓN DE ORNAMENTOS SEPARADORES ---
+\newcommand{\ornamentouno}{%
+	\begin{center}
+		\pgfornament[width=0.6\linewidth, color=tintaantigua]{88} 
+	\end{center}
+	\vspace{1em} 
+}
+\newcommand{\ornamentodos}{%
+	\begin{center}
+		\pgfornament[width=0.2\linewidth, color=tintaantigua]{33} 
+	\end{center}
+	\vspace{1em}
+}
+
+% --- ANCHO ESTÁNDAR PARA EL CONTENIDO DE LOS RECUADROS ---
+\newcommand{\verseTextWidthGlobal}{10cm} % Usaremos este para consistencia
+
+% --- ENTORNO PARA VERSÍCULOS ENCUADRADOS (MODIFICADO PARA TAMAÑO DE ORNAMENTO OPCIONAL) ---
+% Uso: \versiculocuadro[<tamaño_ornamento_opcional>]{<Referencia>}{<Texto del versículo>}
+% Ejemplo: \versiculocuadro[2cm]{Hebreos 11:8-10}{"Texto..."}
+% Ejemplo (default): \versiculocuadro{Hebreos 11:8-10}{"Texto..."} (ornamento de 1.75cm)
+\newcommand{\versiculocuadro}[3][1.75cm]{%
+	\begin{center}
+		\begin{tikzpicture}[every node/.style={inner sep=0pt, text=tintaantigua}]
+			\def\textPadding{0.2cm}     
+			\def\ornamentShift{1cm}     
+			\def\refTextBackgroundPadding{1.5pt} 
+			
+			\node[text width=\verseTextWidthGlobal, align=center, font=\itshape, inner sep=\textPadding] (TextNode) {#3};
+			
+			\node[shift={({\ornamentShift*(-1)}, \ornamentShift)}, anchor=north west] (CNW) 
+			at (TextNode.north west) {\pgfornament[width=#1, color=tintaantigua]{37}};
+			\node[shift={(\ornamentShift, \ornamentShift)}, anchor=north east] (CNE) 
+			at (TextNode.north east) {\pgfornament[width=#1, symmetry=v, color=tintaantigua]{37}};
+			\node[shift={({\ornamentShift*(-1)}, {\ornamentShift*(-1)})}, anchor=south west] (CSW) 
+			at (TextNode.south west) {\pgfornament[width=#1, symmetry=h, color=tintaantigua]{37}};
+			\node[shift={(\ornamentShift, {\ornamentShift*(-1)})}, anchor=south east] (CSE) 
+			at (TextNode.south east) {\pgfornament[width=#1, symmetry=c, color=tintaantigua]{37}};
+			
+			\coordinate (TopLeftCornerOrnamentPoint) at (CNW.north east); 
+			\coordinate (TopRightCornerOrnamentPoint) at (CNE.north west); 
+			
+			\draw[color=tintaantigua] (TopLeftCornerOrnamentPoint) -- (TopRightCornerOrnamentPoint); 
+			\draw[color=tintaantigua] (CSW.south east) -- (CSE.south west); 
+			\draw[color=tintaantigua] (CNW.south west) -- (CSW.north west); 
+			\draw[color=tintaantigua] (CNE.south east) -- (CSE.north east); 
+			
+			\node[font=\fontspec{Madelican}\large, anchor=center, 
+			fill=papelantiguo, 
+			inner sep=\refTextBackgroundPadding, 
+			text=tintaantigua] 
+			(RefTextNode) at ($(TopLeftCornerOrnamentPoint)!0.5!(TopRightCornerOrnamentPoint)$) {#2};
+		\end{tikzpicture}
+	\end{center}
+	\vspace{1em}
+}
+
+% --- NUEVO COMANDO PARA IMAGEN CON ORNAMENTOS DE ESQUINA ---
+% Uso: \imagenconornamentos[<tamaño_ornamento_opcional>]{<opciones_includegraphics>}{<nombre_archivo_imagen>}
+% Ejemplo: \imagenconornamentos[1cm]{width=8cm}{A.png}
+% Ejemplo (default): \imagenconornamentos{}{A.png} (ornamento de 1.5cm, ancho de imagen \verseTextWidthGlobal)
+\newcommand{\imagenconornamentos}[3][1.5cm]{%
+	\begin{center}
+		\begin{tikzpicture}[every node/.style={inner sep=0pt, text=tintaantigua}]
+			\def\ornamentShiftImg{0.3cm} 
+			
+			\node[inner sep=0pt] (ImageNode) {\includegraphics[width=\verseTextWidthGlobal, #2]{#3}};
+			
+			\node[shift={({-\ornamentShiftImg}, \ornamentShiftImg)}, anchor=north west] (CNW_img)
+			at (ImageNode.north west) {\pgfornament[width=#1, color=tintaantigua]{61}};
+			\node[shift={(\ornamentShiftImg, \ornamentShiftImg)}, anchor=north east] (CNE_img)
+			at (ImageNode.north east) {\pgfornament[width=#1, symmetry=v, color=tintaantigua]{61}};
+			\node[shift={({-\ornamentShiftImg}, {-\ornamentShiftImg})}, anchor=south west] (CSW_img)
+			at (ImageNode.south west) {\pgfornament[width=#1, symmetry=h, color=tintaantigua]{61}};
+			\node[shift={(\ornamentShiftImg, {-\ornamentShiftImg})}, anchor=south east] (CSE_img)
+			at (ImageNode.south east) {\pgfornament[width=#1, symmetry=c, color=tintaantigua]{61}};
+		\end{tikzpicture}
+	\end{center}
+	\vspace{0.5em} % Un poco menos de espacio después de la imagen en la portada
+}
+
+% --- NUEVO COMANDO PARA PREGUNTA ENCUADRADA (SOLO ESQUINAS, SIN LÍNEAS) ---
+% Uso: \preguntacuadro[<ancho opcional>]{<Texto de la pregunta>}
+% Ejemplo (default ancho 0.85\textwidth): \preguntacuadro{¿Texto de la pregunta?}
+\newcommand{\preguntacuadro}[2][0.85\textwidth]{%
+	\begin{center}
+		\begin{tikzpicture}[every node/.style={inner sep=0pt, text=tintaantigua}]
+			\def\pregOrnSize{1.2cm}% ornamento sutil
+			\def\pregOrnShift{0.45cm}% desplazamiento sutil
+			\def\pregAltoMin{0.22\textheight}
+
+			% Contenido de la pregunta
+			\node[text width=#1,
+				  minimum height=\pregAltoMin,
+				  align=center,
+				  draw=none] (QContent) {
+				{\fontspec{EB Garamond}\LARGE\bfseries #2\par}
+			};
+
+			% Solo ornamentos en las esquinas (iconos sutiles), sin líneas
+			\node[shift={({\pregOrnShift*(-1)}, \pregOrnShift)}, anchor=north west] (Q_CNW)
+				at (QContent.north west) {\pgfornament[width=\pregOrnSize, color=tintaantigua]{33}};
+			\node[shift={(\pregOrnShift, \pregOrnShift)}, anchor=north east] (Q_CNE)
+				at (QContent.north east) {\pgfornament[width=\pregOrnSize, symmetry=v, color=tintaantigua]{33}};
+			\node[shift={({\pregOrnShift*(-1)}, {\pregOrnShift*(-1)})}, anchor=south west] (Q_CSW)
+				at (QContent.south west) {\pgfornament[width=\pregOrnSize, symmetry=h, color=tintaantigua]{33}};
+			\node[shift={(\pregOrnShift, {\pregOrnShift*(-1)})}, anchor=south east] (Q_CSE)
+				at (QContent.south east) {\pgfornament[width=\pregOrnSize, symmetry=c, color=tintaantigua]{33}};
+		\end{tikzpicture}
+	\end{center}
+	\vspace{1em}
+}
+
+% --- CONFIGURACIÓN DE TÍTULOS Y SECCIONES ---
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+	{-3.5ex \@plus -1ex \@minus -.2ex}%
+	{2.3ex \@plus .2ex}%
+	{\normalfont\Huge\bfseries\centering}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+	{-3.25ex \@plus -1ex \@minus -.2ex}%
+	{1.5ex \@plus .2ex}%
+	{\normalfont\Large\bfseries}}
+\makeatother
+
+\renewcommand{\LettrineFontHook}{\fontspec{Madelican}} 
+
+\begin{document}
+	
+	% --- PORTADA ---
+\begin{titlepage}
+	\centering % Centra horizontalmente el contenido de la portada
+	\vspace*{\stretch{0.3}} % Menos espacio arriba para que no quede tan alto
+	
+	\begin{tikzpicture}[every node/.style={inner sep=0pt, text=tintaantigua}]
+		% --- Dimensiones y desplazamientos para el MARCO DE LA PORTADA ---
+		% Hacemos el nodo de contenido más ancho para que el marco se acerque a los bordes
+		\def\portadaContentAncho{0.94\textwidth} % <<-- ANCHO DEL CONTENIDO, más grande
+		\def\portadaContentAltoMinimo{0.8\textheight} % Alto mínimo para el contenido, para dar espacio
+		
+		\def\portadaOrnamentSize{2.6cm} % Tamaño de ornamentos de esquina de la portada
+		\def\portadaOrnamentShift{0.8cm} % Desplazamiento para ornamentos (juega con este valor)
+		\def\portadaRefTextBackgroundPadding{2pt}
+		
+		% --- Nodo de Contenido de la Portada (Título sin Imagen) ---
+		\node[text width=\portadaContentAncho, 
+		minimum height=\portadaContentAltoMinimo, % Asegura altura mínima
+		align=center,
+		draw=none % No dibujamos el borde del nodo de contenido
+		] (PortadaContent) {
+			\vspace*{0pt}
+			\vfill
+			{\fontspec{EB Garamond}\Huge\bfseries La Voluntad y El Corazón\par}
+			\vfill
+			\vspace*{0pt}
+		};
+		
+		% --- Ornamentos de la portada, colocados relativos al nodo PortadaContent ---
+		% La lógica aquí es la misma que funcionaba para los versículos
+		\node[shift={({\portadaOrnamentShift*(-1)}, \portadaOrnamentShift)}, anchor=north west] (P_CNW) 
+		at (PortadaContent.north west) {\pgfornament[width=\portadaOrnamentSize, color=tintaantigua]{37}};
+		\node[shift={(\portadaOrnamentShift, \portadaOrnamentShift)}, anchor=north east] (P_CNE) 
+		at (PortadaContent.north east) {\pgfornament[width=\portadaOrnamentSize, symmetry=v, color=tintaantigua]{37}};
+		\node[shift={({\portadaOrnamentShift*(-1)}, {\portadaOrnamentShift*(-1)})}, anchor=south west] (P_CSW) 
+		at (PortadaContent.south west) {\pgfornament[width=\portadaOrnamentSize, symmetry=h, color=tintaantigua]{37}};
+		\node[shift={(\portadaOrnamentShift, {\portadaOrnamentShift*(-1)})}, anchor=south east] (P_CSE) 
+		at (PortadaContent.south east) {\pgfornament[width=\portadaOrnamentSize, symmetry=c, color=tintaantigua]{37}};
+		
+		% --- Líneas del marco de la portada (conectando los puntos correctos de los ornamentos) ---
+		\coordinate (P_TopLeftCornerOrnamentPoint) at (P_CNW.north east); 
+		\coordinate (P_TopRightCornerOrnamentPoint) at (P_CNE.north west); 
+		\coordinate (P_BottomLeftCornerOrnamentPoint) at (P_CSW.north east); % Para línea izquierda
+		\coordinate (P_BottomRightCornerOrnamentPoint) at (P_CSE.north west); % Para línea derecha
+		
+		\draw[color=tintaantigua, line width=1.5pt] (P_TopLeftCornerOrnamentPoint) -- (P_TopRightCornerOrnamentPoint); % Línea superior
+		\draw[color=tintaantigua, line width=1.5pt] (P_CSW.south east) -- (P_CSE.south west); % Línea inferior
+		\draw[color=tintaantigua, line width=1.5pt] (P_CNW.south west) -- (P_CSW.north west); % Línea izquierda
+		\draw[color=tintaantigua, line width=1.5pt] (P_CNE.south east) -- (P_CSE.north east); % Línea derecha
+		
+		% --- Texto decorativo en la línea superior del marco de la portada ---
+		\node[font=\fontspec{Madelican}\Huge, anchor=center, 
+		fill=papelantiguo, 
+		inner sep=\portadaRefTextBackgroundPadding, 
+		text=tintaantigua] 
+		at ($(P_TopLeftCornerOrnamentPoint)!0.5!(P_TopRightCornerOrnamentPoint)$) {Estudio Bíblico}; 
+	\end{tikzpicture}
+	\vspace*{\stretch{0.7}} % Ajusta este stretch para el centrado vertical final
+\end{titlepage}
+\cleardoublepage
+% --- FIN DE LA SECCIÓN DE PORTADA ---
+	
+\justify 
+
+	% --- PÁGINA 1: VERSÍCULO CENTRAL ---
+\vspace*{\fill}
+
+\begin{center}
+	\begin{tikzpicture}
+		% Definiciones para el recuadro del versículo
+		\def\versoContentAncho{0.75\textwidth}
+		\def\versoContentAltoMinimo{0.4\textheight}
+		\def\versoOrnamentSize{2cm}
+		\def\versoOrnamentShift{0.6cm}
+		\def\versoRefTextBackgroundPadding{1.5pt}
+		
+		% Nodo con el versículo (sin la cita)
+		\node[text width=\versoContentAncho, 
+		minimum height=\versoContentAltoMinimo,
+		align=center,
+		draw=none
+		] (VersoContent) {
+			\vspace*{0pt}
+			\vfill
+			{\fontspec{EB Garamond}\Large\itshape
+			«A los cielos y a la tierra llamo por testigos hoy contra vosotros, que os he puesto delante la vida y la muerte, la bendición y la maldición; escoge, pues, la vida, para que vivas tú y tu descendencia.»\par}
+			\vfill
+			\vspace*{0pt}
+		};
+		
+		% Ornamentos en las esquinas
+		\node[shift={({\versoOrnamentShift*(-1)}, \versoOrnamentShift)}, anchor=north west] (V_CNW) 
+		at (VersoContent.north west) {\pgfornament[width=\versoOrnamentSize, color=tintaantigua]{37}};
+		\node[shift={(\versoOrnamentShift, \versoOrnamentShift)}, anchor=north east] (V_CNE) 
+		at (VersoContent.north east) {\pgfornament[width=\versoOrnamentSize, symmetry=v, color=tintaantigua]{37}};
+		\node[shift={({\versoOrnamentShift*(-1)}, {\versoOrnamentShift*(-1)})}, anchor=south west] (V_CSW) 
+		at (VersoContent.south west) {\pgfornament[width=\versoOrnamentSize, symmetry=h, color=tintaantigua]{37}};
+		\node[shift={(\versoOrnamentShift, {\versoOrnamentShift*(-1)})}, anchor=south east] (V_CSE) 
+		at (VersoContent.south east) {\pgfornament[width=\versoOrnamentSize, symmetry=c, color=tintaantigua]{37}};
+		
+		% Líneas del marco
+		\coordinate (V_TopLeftPoint) at (V_CNW.north east);
+		\coordinate (V_TopRightPoint) at (V_CNE.north west);
+		
+		\draw[color=tintaantigua, line width=1.5pt] (V_TopLeftPoint) -- (V_TopRightPoint);
+		\draw[color=tintaantigua, line width=1.5pt] (V_CSW.south east) -- (V_CSE.south west);
+		\draw[color=tintaantigua, line width=1.5pt] (V_CNW.south west) -- (V_CSW.north west);
+		\draw[color=tintaantigua, line width=1.5pt] (V_CNE.south east) -- (V_CSE.north east);
+		
+		% Texto de la cita sobre la línea superior
+		\node[font=\fontspec{Madelican}\large, anchor=center, 
+		fill=papelantiguo, 
+		inner sep=\versoRefTextBackgroundPadding, 
+		text=tintaantigua] 
+		at ($(V_TopLeftPoint)!0.5!(V_TopRightPoint)$) {Deuteronomio 30:19};
+	\end{tikzpicture}
+\end{center}\vspace{2em}
+
+\begin{center}
+	\parbox{0.8\textwidth}{
+		\centering
+		{\fontspec{EB Garamond}\large
+		Dios, en Su infinita sabiduría y amor, nos creó con la capacidad de elegir. Esta capacidad de elegir llamaremos \textit{Voluntad}.\par}
+	}
+\end{center}
+
+\vspace{3em}
+
+% --- PREGUNTA EN RECUADRO (SOLO ESQUINAS, SUTIL) ---
+\preguntacuadro{¿Han sentido en sus vidas esta elección que Dios ha puesto delante de nosotros?}
+
+\vspace*{\fill}
+\cleardoublepage
+
+\subsection*{I. Elegir la Vida}
+	
+	La elección que Dios pone delante de nosotros no es trivial ni superficial. Es una decisión que abarca toda nuestra existencia y define el rumbo de nuestra eternidad. En el centro de esta elección está nuestro corazón, el lugar donde se toman las decisiones más profundas de nuestra vida.
+	
+	\begin{itemize}
+		\item 
+		\versiculocuadro{Proverbios 4:23}{``Sobre toda cosa guardada, guarda tu corazón; porque de él mana la vida.''}
+		\begin{itemize}
+			\item El corazón, en la Escritura, no es meramente el órgano físico ni solo las emociones. Es el \textbf{centro de nuestra voluntad, nuestras decisiones y nuestro ser más profundo}.
+			\item La orden es clara: \textbf{``Sobre toda cosa guardada, guarda tu corazón''}. Esto significa que de todas las responsabilidades que tenemos en la vida, ninguna es más importante que vigilar nuestro corazón.
+			\item ¿Por qué? Porque \textbf{``de él mana la vida''}. Todo lo que somos, todo lo que hacemos, todas nuestras decisiones y acciones fluyen desde el corazón.
+			\item Si nuestro corazón está corrompido, contaminado o dividido, toda nuestra vida se verá afectada. Pero si nuestro corazón está guardado, centrado en Dios, entonces la vida verdadera fluirá de nosotros.
+		\end{itemize}
+	\end{itemize}
+
+	\vspace{2em}
+	\ornamentodos 
+	\section*{Bibliografía}
+	\ornamentouno
+	
+	\begin{itemize}
+		\itemsep1em % Añade espacio entre los ítems de la bibliografía
+		\item[\fontspec{Madelican}\Huge\textcolor{tintaantigua}{B}] \textbf{La Santa Biblia.}
+		\textit{(Fuente primordial y fundamento de este estudio).}
+	\end{itemize}
+	
+\end{document}
